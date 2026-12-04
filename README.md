@@ -33,7 +33,4 @@ Konuşma Tanıma (STT): Canlı konuşma metni özelliği tarayıcı tabanlı Spe
 Kalibrasyon Dizini: app.py içerisinde kullanılan CUSTOM_DIR değişkeninin train_model.py içinde tanımlı olduğundan (ör. CUSTOM_DIR = BASE_DIR / "custom_data") emin olun.
 📄 LisansBu proje eğitim, prototipleme ve araştırma amaçlı geliştirilmiştir.
 
-GRUP ÜYELERİ
-Azra KAÇAR
-Rabia SİNDİRİR
-Eda Nur İNAN
+

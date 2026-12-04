@@ -1,0 +1,2397 @@
+<!doctype html>
+<html lang="tr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AegisSense | Haber Etki & Yapay Zeka Duygu Analizi Stüdyosu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+              mono: ["JetBrains Mono", "monospace"],
+            },
+            colors: {
+              broadcast: {
+                950: "#060913",
+                900: "#0B1120",
+                800: "#111827",
+                700: "#1E293B",
+                600: "#334155",
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        background-color: #060913;
+        color: #f8fafc;
+        overflow-x: hidden;
+      }
+      @keyframes tickerScroll {
+        0% {
+          transform: translateX(0%);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+      .ticker-track {
+        display: flex;
+        width: max-content;
+        animation: tickerScroll 32s linear infinite;
+      }
+      .ticker-track:hover {
+        animation-play-state: paused;
+      }
+      @keyframes soundWave {
+        0%,
+        100% {
+          height: 6px;
+        }
+        50% {
+          height: 26px;
+        }
+      }
+      .wave-bar {
+        width: 4px;
+        height: 6px;
+        border-radius: 9999px;
+        transition: background-color 0.3s ease;
+      }
+      .wave-active .wave-bar {
+        animation: soundWave 0.85s ease-in-out infinite;
+      }
+      .wave-active .wave-bar:nth-child(1) {
+        animation-delay: 0s;
+      }
+      .wave-active .wave-bar:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+      .wave-active .wave-bar:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+      .wave-active .wave-bar:nth-child(4) {
+        animation-delay: 0.1s;
+      }
+      .wave-active .wave-bar:nth-child(5) {
+        animation-delay: 0.25s;
+      }
+      .wave-active .wave-bar:nth-child(6) {
+        animation-delay: 0.4s;
+      }
+      .wave-active .wave-bar:nth-child(7) {
+        animation-delay: 0.12s;
+      }
+      @keyframes scanLine {
+        0% {
+          top: 8%;
+          opacity: 0.2;
+        }
+        50% {
+          opacity: 0.85;
+        }
+        100% {
+          top: 92%;
+          opacity: 0.2;
+        }
+      }
+      .camera-scan {
+        position: absolute;
+        left: 6%;
+        right: 6%;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #22d3ee, transparent);
+        box-shadow: 0 0 12px #22d3ee;
+        animation: scanLine 3s ease-in-out infinite;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body
+    class="min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200"
+  >
+    <header
+      class="sticky top-0 z-40 bg-broadcast-900/90 backdrop-blur-md border-b border-slate-800/80 px-4 lg:px-6 py-3"
+    >
+      <div
+        class="max-w-[1600px] mx-auto flex flex-col md:flex-row items-center justify-between gap-3"
+      >
+        <div
+          class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-start"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20"
+            >
+              <svg
+                class="w-6 h-6 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h1
+                  class="text-base sm:text-lg font-bold tracking-tight text-white"
+                >
+                  AegisSense
+                  <span class="text-cyan-400 font-medium">Media AI</span>
+                </h1>
+                <span
+                  class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                >
+                  <span
+                    class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"
+                  ></span>
+                  KAMERA + MİKROFON AKTİF HAZIR
+                </span>
+              </div>
+              <p class="text-xs text-slate-400">
+                Birleşik Ekran • Mimik & Mikrofon Ruh Hali Analizi + Sesli Haber
+                Etki Asistanı
+              </p>
+            </div>
+          </div>
+          <div
+            id="clockMobile"
+            class="md:hidden font-mono text-xs text-slate-300 bg-slate-800/80 px-2.5 py-1.5 rounded-lg border border-slate-700"
+          >
+            20:30:00
+          </div>
+        </div>
+
+        <div
+          class="flex items-center bg-broadcast-950 p-1 rounded-xl border border-slate-800 w-full md:w-auto justify-center"
+        >
+          <div
+            class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm"
+          >
+            <span>Birleşik Ekran</span>
+          </div>
+        </div>
+
+        <div class="hidden md:flex items-center gap-3">
+          <button
+            id="btnToggleTTS"
+            onclick="toggleTTS()"
+            class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition"
+          >
+            <span id="ttsIcon">🔊</span>
+            <span id="ttsStatusLabel">Sesli Yanıt: Açık</span>
+          </button>
+          <div
+            id="clockDesktop"
+            class="font-mono text-sm font-semibold text-cyan-300 bg-broadcast-950 px-3 py-1.5 rounded-xl border border-slate-800"
+          >
+            20:30:00
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div
+      class="bg-gradient-to-r from-cyan-950/60 via-slate-900 to-blue-950/60 border-b border-cyan-500/20 px-4 lg:px-6 py-2"
+    >
+      <div
+        class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs"
+      >
+        <div class="flex items-center gap-2 text-cyan-200">
+          <span
+            class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-semibold uppercase tracking-wider text-[10px]"
+            >CANLI ANALİZ</span
+          >
+          <span
+            >Varsayılan kaygı tahmini kapalıdır; kamera ve mikrofon açıldığında
+            mimik + ses/ruh halin analiz edilir ve sesli okunur.</span
+          >
+        </div>
+        <div
+          id="modelMetricsBar"
+          class="flex flex-wrap items-center gap-4 text-slate-300 font-mono text-[11px]"
+        >
+          <span
+            >Model:
+            <strong id="mModelName" class="text-cyan-300"
+              >Yükleniyor...</strong
+            ></span
+          >
+          <span
+            >Test Acc:
+            <strong id="mAccuracy" class="text-emerald-400">--</strong></span
+          >
+          <span
+            >Macro F1:
+            <strong id="mMacroF1" class="text-amber-300">--</strong></span
+          >
+        </div>
+      </div>
+    </div>
+
+    <main
+      class="flex-1 max-w-[1600px] w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5"
+    >
+      <div class="lg:col-span-8 flex flex-col gap-5">
+        <section
+          class="bg-broadcast-900 rounded-2xl border border-slate-800 shadow-xl overflow-hidden flex flex-col"
+        >
+          <div
+            class="px-4 py-3 bg-broadcast-800/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2"
+          >
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-600 text-white text-xs font-bold tracking-wider"
+              >
+                <span
+                  class="w-2 h-2 rounded-full bg-white animate-pulse"
+                ></span>
+                CANLI YAYIN
+              </span>
+              <span class="text-xs font-semibold text-slate-300 tracking-wide"
+                >HABER 24 TÜRKİYE • ANA HABER BÜLTENİ</span
+              >
+              <span
+                id="liveNewsEmotionBadge"
+                class="px-2.5 py-1 rounded-md text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700"
+              >
+                BEKLEMEDE • HABER YÜKÜ %84
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label
+                class="inline-flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer select-none"
+              >
+                <input
+                  id="autoAdvanceToggle"
+                  type="checkbox"
+                  checked
+                  class="rounded bg-slate-800 border-slate-600 text-cyan-500"
+                />
+                <span>Otomatik Sonraki Haber (22 sn)</span>
+              </label>
+              <span
+                id="autoCountdownLabel"
+                class="font-mono text-[11px] text-cyan-300 bg-slate-900 px-2 py-0.5 rounded border border-slate-700"
+                >22 sn</span
+              >
+              <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div
+                  id="newsProgressBar"
+                  class="h-full bg-cyan-400 transition-all duration-300"
+                  style="width: 10%"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="relative aspect-video max-h-[385px] w-full bg-gradient-to-br from-slate-950 via-[#0a1329] to-slate-900 overflow-hidden flex flex-col justify-between p-4 sm:p-6"
+          >
+            <div
+              id="broadcastAmbientGlow"
+              class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-rose-500/15 blur-3xl transition-colors duration-700 pointer-events-none"
+            ></div>
+
+            <div
+              class="relative z-10 flex flex-wrap items-start justify-between gap-3"
+            >
+              <div class="flex flex-wrap items-center gap-2">
+                <span
+                  id="newsCategoryBadge"
+                  class="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40"
+                  >EKONOMİ / PİYASA</span
+                >
+                <span
+                  id="newsSourceTag"
+                  class="px-2.5 py-1 rounded-lg text-xs font-mono bg-slate-900/80 text-slate-300 border border-slate-700/80"
+                  >İSTANBUL • EKONOMİ MASASI</span
+                >
+                <span
+                  id="newsImpactBadge"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-slate-800 text-slate-300 border border-slate-700"
+                  >ANALİZ BEKLENİYOR</span
+                >
+              </div>
+
+              <div
+                class="bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-xl p-2.5 min-w-[210px]"
+              >
+                <div
+                  class="flex items-center justify-between text-[11px] text-slate-400 mb-1"
+                >
+                  <span>NLP Haber Duygu Yükü</span>
+                  <span
+                    id="newsTensionValue"
+                    class="font-mono font-bold text-rose-400"
+                    >%84</span
+                  >
+                </div>
+                <div
+                  class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-1.5"
+                >
+                  <div
+                    id="newsTensionBar"
+                    class="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-500"
+                    style="width: 84%"
+                  ></div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span
+                    id="newsToneLabel"
+                    class="text-[11px] font-semibold text-rose-300"
+                    >Yüksek Gerilim</span
+                  >
+                  <span class="text-[10px] font-mono text-slate-500"
+                    >AI-NLP</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <div class="relative z-10 my-auto py-2">
+              <div
+                class="max-w-3xl bg-slate-950/75 backdrop-blur-md border-l-4 border-cyan-400 rounded-r-xl p-4 shadow-2xl"
+              >
+                <div
+                  class="flex items-center gap-2 text-[11px] font-mono text-cyan-400 mb-1.5"
+                >
+                  <span>CANLI SPİKER SES DEŞİFRESİ (STT)</span>
+                </div>
+                <h2
+                  id="newsHeadline"
+                  class="text-base sm:text-xl font-bold text-white leading-snug mb-2"
+                ></h2>
+                <p
+                  id="newsScript"
+                  class="text-xs sm:text-sm text-slate-300 leading-relaxed"
+                ></p>
+              </div>
+            </div>
+
+            <div
+              class="relative z-10 rounded-xl overflow-hidden border border-slate-700/80 shadow-lg"
+            >
+              <div
+                class="bg-gradient-to-r from-rose-700 via-rose-600 to-red-700 px-3 py-1 flex items-center justify-between"
+              >
+                <span
+                  id="kjFlashLabel"
+                  class="text-[11px] font-extrabold tracking-widest text-white uppercase"
+                  >SON DAKİKA GELİŞMESİ</span
+                >
+                <span class="text-[10px] font-mono text-rose-100"
+                  >AEGISSENSE ETKİ İZLEME</span
+                >
+              </div>
+              <div
+                class="bg-slate-950/95 py-2 px-3 overflow-hidden flex items-center"
+              >
+                <div
+                  id="tickerTrack"
+                  class="ticker-track text-xs sm:text-sm font-medium text-slate-100 whitespace-nowrap gap-10"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="p-4 bg-broadcast-900 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3"
+          >
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                onclick="nextNews()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-semibold transition"
+              >
+                <span>Sonraki Habere Geç</span>
+              </button>
+              <button
+                onclick="switchToPositiveNews(true)"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-semibold transition"
+              >
+                <span>Pozitif Habere Geç (Akışı Yumuşat)</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+              <span>Bülten Sırası:</span>
+              <span
+                id="newsCounter"
+                class="font-mono font-bold text-slate-200 bg-slate-800 px-2.5 py-1 rounded-lg"
+                >1 / 6</span
+              >
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="bg-broadcast-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-xl flex flex-col gap-3.5"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">
+                Haberin İnsan Üzerindeki Duygu Değişimi (Dakika / Zaman Grafiği)
+              </h3>
+              <p class="text-xs text-slate-400">
+                Kamera ve mikrofon verisinden okunan anlık duygu yüzdeleri ve bu
+                haberdeki etki ortalamaları
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-1.5 rounded bg-emerald-400"></span>
+                <span class="text-slate-300">Mutlu (%)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-1.5 rounded bg-rose-400"></span>
+                <span class="text-slate-300">Kaygı / Stres (%)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-3 h-1.5 rounded bg-cyan-400"></span>
+                <span class="text-slate-300">Haber Yükü (%)</span>
+              </div>
+              <button
+                onclick="resetNewsGraph()"
+                class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] text-slate-300 transition"
+              >
+                Grafiği Sıfırla
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="relative w-full h-[225px] bg-broadcast-950/95 rounded-xl border border-slate-800/90 p-2"
+          >
+            <canvas id="newsImpactCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div
+              class="bg-broadcast-950/80 border border-emerald-500/25 rounded-xl p-3"
+            >
+              <span class="text-[11px] text-slate-400 block"
+                >Dk Başı Ort. Mutluluk</span
+              >
+              <span
+                id="statPerMinHappy"
+                class="text-base sm:text-lg font-mono font-bold text-emerald-400"
+                >%0</span
+              >
+              <span
+                id="statElapsedTime"
+                class="text-[10px] font-mono text-slate-500 block mt-0.5"
+                >Süre: 00:00 (0 ölçüm)</span
+              >
+            </div>
+            <div
+              class="bg-broadcast-950/80 border border-rose-500/25 rounded-xl p-3"
+            >
+              <span class="text-[11px] text-slate-400 block"
+                >Dk Başı Ort. Stres</span
+              >
+              <span
+                id="statPerMinStress"
+                class="text-base sm:text-lg font-mono font-bold text-rose-400"
+                >%0</span
+              >
+              <span class="text-[10px] font-mono text-slate-500 block mt-0.5"
+                >Bu haberdeki ortalama</span
+              >
+            </div>
+            <div
+              class="bg-broadcast-950/80 border border-cyan-500/25 rounded-xl p-3"
+            >
+              <span class="text-[11px] text-slate-400 block"
+                >Mutlu Tepki Oranı</span
+              >
+              <span
+                id="statHappyShare"
+                class="text-base sm:text-lg font-mono font-bold text-cyan-300"
+                >%0</span
+              >
+              <span class="text-[10px] font-mono text-slate-500 block mt-0.5"
+                >Mutlu baskın anlar</span
+              >
+            </div>
+            <div
+              class="bg-broadcast-950/80 border border-slate-800 rounded-xl p-3"
+            >
+              <span class="text-[11px] text-slate-400 block"
+                >Haberdeki Baskın Duygu</span
+              >
+              <span
+                id="statNewsDominant"
+                class="text-base sm:text-lg font-bold text-amber-300"
+                >Bekleniyor</span
+              >
+              <span
+                id="statNewsTitleShort"
+                class="text-[10px] text-slate-500 block mt-0.5 truncate"
+                >EKONOMİ / PİYASA</span
+              >
+            </div>
+          </div>
+
+          <div
+            class="bg-broadcast-950/70 border border-slate-800/80 rounded-xl p-3"
+          >
+            <div
+              class="flex items-center justify-between text-[11px] text-slate-400 mb-2"
+            >
+              <span>Bu Haber Sırasındaki Kişi Tepki Ortalamaları</span>
+              <span id="statSampleBadge" class="font-mono text-cyan-300"
+                >0 örnek</span
+              >
+            </div>
+            <div
+              id="newsAvgEmotionsGrid"
+              class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center"
+            ></div>
+          </div>
+
+          <div
+            class="bg-broadcast-950/85 border border-cyan-500/25 rounded-xl p-3.5"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-cyan-300">
+                📊 Haber Bazlı Etki Özeti (Hangi Haberde Hangi Duygu Yüzde Kaç
+                Etki Etti?)
+              </span>
+              <span
+                id="historyCountBadge"
+                class="text-[11px] font-mono text-slate-400"
+              >
+                Aktif Haber İzleniyor
+              </span>
+            </div>
+            <div id="newsHistoryReportList" class="space-y-2 text-xs">
+              <p class="text-slate-400 text-[11px]">
+                Haber izlendikçe her haberde hangi duyguların yüzde kaç etki
+                ettiği burada listelenir.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="viewerSmartScreenSection"
+          class="bg-gradient-to-br from-broadcast-900 via-slate-900 to-cyan-950/30 rounded-2xl border border-cyan-500/30 p-5 shadow-xl flex flex-col gap-4"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-white">
+                İzleyici Akıllı Ekranı • Kişisel Ruh Hali & Haber Etkisi
+              </h3>
+              <p class="text-xs text-slate-400">
+                Mimik ve ses tonuna göre haberin seni nasıl etkilediğinin özeti
+              </p>
+            </div>
+            <span
+              id="viewerComfortBadge"
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700"
+              >Analiz Bekleniyor</span
+            >
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div
+              class="bg-broadcast-950/80 border border-slate-800 rounded-xl p-3.5"
+            >
+              <span class="text-[11px] text-slate-400 block"
+                >Algılanan Duygu</span
+              >
+              <span
+                id="viewerCurrentMood"
+                class="text-base font-bold text-cyan-300 mt-0.5 block"
+                >Henüz Ölçülmedi</span
+              >
+            </div>
+            <div
+              class="bg-broadcast-950/80 border border-slate-800 rounded-xl p-3.5"
+            >
+              <span class="text-[11px] text-slate-400 block"
+                >Stres / Etkilenme Düzeyi</span
+              >
+              <span
+                id="viewerMentalLoad"
+                class="text-base font-mono font-bold text-slate-300 mt-0.5 block"
+                >--</span
+              >
+            </div>
+            <div
+              class="bg-broadcast-950/80 border border-slate-800 rounded-xl p-3.5"
+            >
+              <span class="text-[11px] text-slate-400 block"
+                >Haberin Sende Etkisi</span
+              >
+              <span
+                id="viewerActionHint"
+                class="text-xs font-semibold text-cyan-300 mt-1 block"
+                >Kamera veya Mikrofonu Aç</span
+              >
+            </div>
+          </div>
+
+          <div
+            id="viewerBreathingBanner"
+            class="rounded-xl bg-broadcast-950/90 border border-cyan-500/25 p-4 text-xs sm:text-sm text-cyan-100 leading-relaxed"
+          >
+            Kamerayı açtığında yüz mimiklerin ve mikrofonun birlikte okunur;
+            asistan haberin sendeki etkisini sesli olarak söyler.
+          </div>
+        </section>
+      </div>
+
+      <div class="lg:col-span-4 flex flex-col gap-5">
+        <section
+          class="bg-broadcast-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-xl flex flex-col gap-4"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white">
+                Kamera + Mikrofon Duygu Analizi
+              </h3>
+              <p class="text-xs text-slate-400">
+                Mimik, ses tonu ve ruh hali analizi
+              </p>
+            </div>
+            <button
+              id="btnToggleCamera"
+              onclick="toggleWebcamAndMic()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/40 transition"
+            >
+              <span id="cameraBtnLabel">Kamera & Mikrofon Aç</span>
+            </button>
+          </div>
+
+          <div
+            class="relative rounded-xl overflow-hidden bg-broadcast-950 border border-slate-800 aspect-[16/10] flex items-center justify-center"
+          >
+            <video
+              id="webcamVideo"
+              autoplay
+              playsinline
+              muted
+              class="w-full h-full object-cover hidden scale-x-[-1]"
+            ></video>
+            <canvas
+              id="overlayCanvas"
+              class="w-full h-full object-cover hidden scale-x-[-1] pointer-events-none absolute inset-0"
+            ></canvas>
+            <canvas
+              id="captureCanvas"
+              width="48"
+              height="48"
+              class="hidden"
+            ></canvas>
+
+            <div
+              id="cameraPlaceholder"
+              class="flex flex-col items-center justify-center text-center p-4"
+            >
+              <p
+                id="cameraStatusTitle"
+                class="text-xs font-semibold text-slate-200"
+              >
+                Kamera & Mikrofon Kapalı
+              </p>
+              <p
+                id="cameraStatusDesc"
+                class="text-[11px] text-slate-400 mt-1 max-w-[270px]"
+              >
+                Başlatıldığında yüz mimiklerin ve mikrofon ses/ruh halin analiz
+                edilir. İstersen alttan duygu seçerek de test edebilirsin.
+              </p>
+            </div>
+
+            <div class="camera-scan"></div>
+            <div
+              class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-slate-950/80 border border-slate-700/80 text-[10px] font-mono text-cyan-300"
+            >
+              <span id="sensorSourceTag">MOD: BEKLEMEDE</span>
+            </div>
+            <div
+              class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-700/80 text-xs font-semibold text-white"
+            >
+              Tahmin:
+              <span id="detectedFaceBadge" class="text-cyan-300"
+                >Bekleniyor</span
+              >
+            </div>
+          </div>
+
+          <div
+            class="rounded-xl bg-broadcast-950/90 border border-slate-800 p-3 flex flex-col gap-2"
+          >
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-slate-300 font-semibold"
+                >🎙️ Mikrofon Ruh Hali & Ses Enerjisi</span
+              >
+              <span id="micLevelText" class="font-mono text-cyan-300"
+                >%0 • Kapalı</span
+              >
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div
+                id="micLevelBar"
+                class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-200"
+                style="width: 0%"
+              ></div>
+            </div>
+
+            <div
+              class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 flex flex-col gap-1.5"
+            >
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-cyan-300">
+                  🗣️ Ağzından Çıkan Kelimeler (Canlı Metin)
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <span
+                    id="spokenWordCountBadge"
+                    class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold"
+                  >
+                    0 kelime
+                  </span>
+                  <button
+                    onclick="clearSpokenWords()"
+                    class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-400 transition"
+                  >
+                    Temizle
+                  </button>
+                </div>
+              </div>
+              <div
+                id="micTranscriptText"
+                class="min-h-[44px] max-h-[84px] overflow-y-auto text-xs text-slate-200 leading-relaxed bg-broadcast-950/80 rounded p-2 border border-slate-800/80"
+              >
+                Kamera ve mikrofon açıldığında söylediğiniz kelimeler burada
+                anlık metne dönüşür...
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <span class="text-[11px] text-slate-400 block mb-1.5"
+              >Ruh Hali / Duygu ile Hızlı Test Et:</span
+            >
+            <div class="grid grid-cols-3 gap-1.5">
+              <button
+                onclick="selectManualEmotion('kaygi')"
+                class="px-2.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition"
+              >
+                😰 Kaygı
+              </button>
+              <button
+                onclick="selectManualEmotion('ofke')"
+                class="px-2.5 py-2 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 text-xs font-semibold transition"
+              >
+                😠 Öfke
+              </button>
+              <button
+                onclick="selectManualEmotion('uzuntu')"
+                class="px-2.5 py-2 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/30 text-indigo-300 text-xs font-semibold transition"
+              >
+                😢 Üzüntü
+              </button>
+              <button
+                onclick="selectManualEmotion('saskinlik')"
+                class="px-2.5 py-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition"
+              >
+                😲 Şaşkınlık
+              </button>
+              <button
+                onclick="selectManualEmotion('mutlu')"
+                class="px-2.5 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition"
+              >
+                😊 Mutlu
+              </button>
+              <button
+                onclick="selectManualEmotion('notr')"
+                class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold transition"
+              >
+                😐 Nötr
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="stressIndexCard"
+            class="rounded-xl p-3.5 bg-slate-900/70 border border-slate-800 transition-colors duration-500"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-200"
+                >Haber Stres & Etki Endeksi</span
+              >
+              <span
+                id="stressIndexBadge"
+                class="font-mono text-base font-extrabold text-cyan-300"
+                >--</span
+              >
+            </div>
+            <div
+              class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden mb-2"
+            >
+              <div
+                id="stressIndexBar"
+                class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-500"
+                style="width: 0%"
+              ></div>
+            </div>
+            <p
+              id="stressAdviceText"
+              class="text-[11px] text-slate-300 leading-snug"
+            >
+              Kamera/mikrofon açıldığında veya duygu seçildiğinde haberin sana
+              etkisi hesaplanır.
+            </p>
+          </div>
+
+          <div id="emotionBarsContainer" class="space-y-2.5 pt-1"></div>
+        </section>
+
+        <section
+          class="bg-broadcast-900 rounded-2xl border border-slate-800 p-4 sm:p-5 shadow-xl flex flex-col gap-3.5"
+        >
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div
+                id="assistantWave"
+                class="flex items-center gap-1 h-7 px-2 rounded-lg bg-slate-950 border border-slate-800"
+              >
+                <span class="wave-bar bg-cyan-400"></span>
+                <span class="wave-bar bg-cyan-400"></span>
+                <span class="wave-bar bg-cyan-400"></span>
+                <span class="wave-bar bg-cyan-400"></span>
+                <span class="wave-bar bg-cyan-400"></span>
+                <span class="wave-bar bg-cyan-400"></span>
+                <span class="wave-bar bg-cyan-400"></span>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">
+                  AegisSense Sesli Haber Asistanı
+                </h3>
+                <p class="text-[11px] text-slate-400">
+                  Haber sunumu, bekleme, tek seferlik analiz bildirimi ve
+                  tavsiye
+                </p>
+              </div>
+            </div>
+            <button
+              onclick="speakCurrentAdvice()"
+              class="px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold transition"
+            >
+              Tekrar Seslendir
+            </button>
+          </div>
+
+          <div
+            id="assistantMessageBox"
+            class="rounded-xl bg-broadcast-950 border border-slate-800 p-3.5 text-xs sm:text-sm text-slate-200 leading-relaxed"
+          >
+            Hazır. Kamerayı ve mikrofonu açtığında önce haberi sunacağım, sonra
+            bekleyip duygu ve konuşma analizlerini tek seferde bildirip
+            tavsiyede bulunacağım.
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              onclick="triggerIntervention('breathe')"
+              class="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-cyan-300 transition"
+            >
+              🌬️ 30 sn Nefes Molası
+            </button>
+            <button
+              onclick="triggerIntervention('soften')"
+              class="flex-1 min-w-[130px] px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition"
+            >
+              🌿 Akışı Yumuşat
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const EMOTION_META = {
+        kaygi: {
+          label: "Kaygı / Stres",
+          emoji: "😰",
+          barClass: "bg-rose-400",
+          textClass: "text-rose-300",
+        },
+        ofke: {
+          label: "Öfke",
+          emoji: "😠",
+          barClass: "bg-orange-400",
+          textClass: "text-orange-300",
+        },
+        uzuntu: {
+          label: "Üzüntü",
+          emoji: "😢",
+          barClass: "bg-indigo-400",
+          textClass: "text-indigo-300",
+        },
+        saskinlik: {
+          label: "Şaşkınlık",
+          emoji: "😲",
+          barClass: "bg-amber-400",
+          textClass: "text-amber-300",
+        },
+        mutlu: {
+          label: "Mutlu",
+          emoji: "😊",
+          barClass: "bg-emerald-400",
+          textClass: "text-emerald-300",
+        },
+        notr: {
+          label: "Nötr",
+          emoji: "😐",
+          barClass: "bg-slate-400",
+          textClass: "text-slate-300",
+        },
+      };
+
+      const NEWS_ITEMS = [
+        {
+          category: "EKONOMİ / PİYASA",
+          categoryClass:
+            "bg-rose-500/20 text-rose-300 border border-rose-500/40",
+          source: "İSTANBUL • EKONOMİ MASASI",
+          headline:
+            "Küresel Piyasalarda Dalgalanma ve Enerji Maliyetlerinde Kritik Artış Uyarısı",
+          script:
+            '"Uzmanlar, tedarik zincirinde yaşanan son daralmanın önümüzdeki çeyrekte hane halkı bütçeleri üzerinde ciddi bir baskı oluşturabileceğini belirtiyor."',
+          kj: "SON DAKİKA GELİŞMESİ",
+          ticker:
+            "• ENERJİ FİYATLARINDA DALGALANMA UYARISI • BÜTÇE PLANLAMASI GÜNDEMDE •",
+          tension: 84,
+          tone: "Yüksek Gerilim",
+          toneClass: "text-rose-300",
+          glowClass: "bg-rose-500/15",
+        },
+        {
+          category: "KENT & ULAŞIM",
+          categoryClass:
+            "bg-orange-500/20 text-orange-300 border border-orange-500/40",
+          source: "ANKARA / İSTANBUL • TRAFİK MERKEZİ",
+          headline:
+            "Akşam Saatlerinde Ana Arterlerde Yoğunluk ve Toplu Taşımada Gecikmeler",
+          script:
+            '"İş çıkışı saatlerinde köprü ve ana arter bağlantılarında yoğunluk %80 sınırına dayandı. Alternatif güzergahlar öneriliyor."',
+          kj: "TRAFİK & ULAŞIM BÜLTENİ",
+          ticker:
+            "• AKŞAM TRAFİĞİNDE YOĞUNLUK ARTIYOR • ALTERNATİF GÜZERGAHLAR TAKİPTE •",
+          tension: 72,
+          tone: "Yoğun Gündem",
+          toneClass: "text-orange-300",
+          glowClass: "bg-orange-500/15",
+        },
+        {
+          category: "BİLİM & TEKNOLOJİ",
+          categoryClass:
+            "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",
+          source: "AR-GE & İNOVASYON SERVİSİ",
+          headline:
+            "Üniversite Ekiplerinden Düşük Enerjili Çevre Sensörü ve Erken Uyarı Başarısı",
+          script:
+            '"Mühendislik ekiplerinin geliştirdiği düşük güç tüketimli sensör ağı, saha güvenliğinde erken tespit süresini hızlandırdı."',
+          kj: "BİLİM & TEKNOLOJİ GÜNDEMİ",
+          ticker:
+            "• DÜŞÜK GÜÇLÜ SENSÖR AĞINDA YENİ BAŞARI • ERKEN UYARI SİSTEMLERİ SAHADA •",
+          tension: 24,
+          tone: "Pozitif Gelişme",
+          toneClass: "text-emerald-300",
+          glowClass: "bg-emerald-500/15",
+        },
+        {
+          category: "DOĞA & KEŞİF",
+          categoryClass:
+            "bg-teal-500/20 text-teal-300 border border-teal-500/40",
+          source: "EKOLOJİ & YAŞAM",
+          headline:
+            "Kıyı Ekosisteminde Deniz Çayırı Restorasyon Alanları Genişliyor",
+          script:
+            '"Gönüllü dalgıçlar ve deniz bilimcilerinin restore ettiği kıyı bölgelerinde biyoçeşitlilik yeniden artıyor."',
+          kj: "DOĞA & YAŞAM",
+          ticker:
+            "• KIYI EKOSİSTEMİNDE BİYÇEŞİTLİLİK ARTIŞI • DOĞA KORUMA ADIMLARI YAYGINLAŞIYOR •",
+          tension: 18,
+          tone: "Sakinleştirici",
+          toneClass: "text-emerald-300",
+          glowClass: "bg-emerald-500/15",
+        },
+        {
+          category: "SAĞLIK & TOPLUM",
+          categoryClass:
+            "bg-indigo-500/20 text-indigo-300 border border-indigo-500/40",
+          source: "SAĞLIK HABERLERİ",
+          headline:
+            "Uzmanlardan Dijital Ekran Yorgunluğu ve Uyku Düzenine Karşı Öneriler",
+          script:
+            '"Uzmanlar, gün boyu süren ekran maruziyeti ve yoğun haber takibinin zihinsel yorgunluğu artırabileceğini vurguluyor."',
+          kj: "SAĞLIK & YAŞAM REHBERİ",
+          ticker:
+            "• DİJİTAL YORGUNLUĞA KARŞI KISA MOLALAR • DÜZENLİ UYKU ZİHİNSEL DENGENİN TEMELİ •",
+          tension: 48,
+          tone: "Farkındalık",
+          toneClass: "text-indigo-300",
+          glowClass: "bg-indigo-500/15",
+        },
+        {
+          category: "KÜLTÜR & SANAT",
+          categoryClass:
+            "bg-amber-500/20 text-amber-300 border border-amber-500/40",
+          source: "KÜLTÜR SANAT MASASI",
+          headline: "Şehir Müzelerinde İnteraktif Dijital Sergi Açılışı",
+          script:
+            '"Görsel sanatlar ile etkileşimli ışık ve ses tasarımlarını bir araya getiren yeni sergi kapılarını açtı."',
+          kj: "KÜLTÜR & SANAT AJANDASI",
+          ticker:
+            "• İNTERAKTİF DİJİTAL SERGİ ZİYARETÇİLERLE BULUŞTU • KÜLTÜR SANAT ETKİNLİKLERİ •",
+          tension: 26,
+          tone: "Merak Uyandırıcı",
+          toneClass: "text-amber-300",
+          glowClass: "bg-amber-500/15",
+        },
+      ];
+
+      let state = {
+        hasAnalyzed: false,
+        newsIndex: 0,
+        progress: 0,
+        elapsedNewsSeconds: 0,
+        newsIntroPresented: false,
+        analysisAndAdviceDelivered: false,
+        pendingAutoAdvance: false,
+        currentEmotion: "notr",
+        probs: {
+          kaygi: 0,
+          ofke: 0,
+          uzuntu: 0,
+          saskinlik: 0,
+          mutlu: 0,
+          notr: 0,
+        },
+        stress: 0,
+        ttsEnabled: true,
+        cameraActive: false,
+        mediaStream: null,
+        audioCtx: null,
+        analyser: null,
+        speechRec: null,
+        finalTranscript: "",
+        newsStartTranscript: "",
+        audioEnergy: 0,
+        voiceEmotion: null,
+        faceDetector: null,
+        prevFrameLuma: null,
+        recentFrameHints: [],
+        manualHoldUntil: 0,
+        isPredicting: false,
+        newsStartedAt: Date.now(),
+        newsTimeline: [],
+        completedNewsReports: [],
+      };
+
+      function updateClock() {
+        const formatted = new Date().toLocaleTimeString("tr-TR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        document.getElementById("clockDesktop").textContent = formatted;
+        document.getElementById("clockMobile").textContent = formatted;
+      }
+
+      async function loadModelMetrics() {
+        try {
+          const res = await fetch("/api/metrics");
+          if (!res.ok) return;
+          const data = await res.json();
+          document.getElementById("mModelName").textContent =
+            data.model_name || "CNN";
+          document.getElementById("mAccuracy").textContent =
+            `%${data.test_accuracy ?? "--"}`;
+          document.getElementById("mMacroF1").textContent =
+            `%${data.macro_f1 ?? "--"}`;
+        } catch {
+          document.getElementById("mModelName").textContent =
+            "Bağlantı Bekleniyor";
+        }
+      }
+
+      function countWords(text) {
+        if (!text || !text.trim()) return 0;
+        return text
+          .trim()
+          .split(/\s+/)
+          .filter((w) => w.replace(/[^\p{L}\p{N}]/gu, "").length > 0).length;
+      }
+
+      function getCurrentNewsSpokenText() {
+        const full = state.finalTranscript || "";
+        if (!state.newsStartTranscript) return full.trim();
+        if (full.startsWith(state.newsStartTranscript)) {
+          return full.slice(state.newsStartTranscript.length).trim();
+        }
+        return full.trim();
+      }
+
+      function updateSpokenWordsUI(displayText) {
+        const wordCount = countWords(displayText);
+        document.getElementById("spokenWordCountBadge").textContent =
+          `${wordCount} kelime`;
+        const box = document.getElementById("micTranscriptText");
+        box.textContent = displayText
+          ? displayText
+          : state.cameraActive
+            ? "Dinleniyor... Konuştuğunuz kelimeler burada görünecek."
+            : "Kamera ve mikrofon açıldığında söylediğiniz kelimeler burada anlık metne dönüşür...";
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function clearSpokenWords() {
+        state.finalTranscript = "";
+        state.newsStartTranscript = "";
+        updateSpokenWordsUI("");
+      }
+
+      function inferVoiceEmotionFromText(transcript) {
+        const t = transcript.toLowerCase();
+        if (
+          /(mutlu|harika|güzel|sevindim|süper|keyifli|rahat|neşeli|beğendim|hoş)/.test(
+            t,
+          )
+        )
+          return "mutlu";
+        if (
+          /(kaygı|stres|korku|endişe|panik|gergin|korkuyorum|tedirgin|bunaldım)/.test(
+            t,
+          )
+        )
+          return "kaygi";
+        if (
+          /(öfke|sinir|kızgın|bıktım|saçma|berbat|kızdım|sinirlendim|haksızlık)/.test(
+            t,
+          )
+        )
+          return "ofke";
+        if (/(üzgün|üzüldüm|kötü|hüzün|ağla|acı|keder|moralim bozuk)/.test(t))
+          return "uzuntu";
+        if (
+          /(şaşkın|oha|vay|inanamıyorum|nasıl ya|şaşırdım|enteresan|garip)/.test(
+            t,
+          )
+        )
+          return "saskinlik";
+        return null;
+      }
+
+      function updateAudioMeter() {
+        if (!state.analyser || !state.cameraActive) {
+          state.audioEnergy = 0;
+          document.getElementById("micLevelBar").style.width = "0%";
+          document.getElementById("micLevelText").textContent = "%0 • Kapalı";
+          return;
+        }
+
+        const dataArray = new Uint8Array(state.analyser.frequencyBinCount);
+        state.analyser.getByteFrequencyData(dataArray);
+        const avg =
+          dataArray.reduce((a, b) => a + b, 0) / Math.max(1, dataArray.length);
+        const norm = Math.min(1, avg / 110);
+        state.audioEnergy = norm;
+
+        const pct = Math.round(norm * 100);
+        document.getElementById("micLevelBar").style.width = `${pct}%`;
+        const moodTag = state.voiceEmotion
+          ? `Ses: ${EMOTION_META[state.voiceEmotion].label}`
+          : pct > 35
+            ? "Canlı Ses Tonu"
+            : "Mikrofon Dinliyor";
+        document.getElementById("micLevelText").textContent =
+          `%${pct} • ${moodTag}`;
+      }
+
+      function startSpeechRecognition() {
+        const SpeechRec =
+          window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+          document.getElementById("micTranscriptText").textContent =
+            "Bu tarayıcı canlı konuşma metnini desteklemiyor (Chrome/Edge önerilir).";
+          return;
+        }
+
+        try {
+          const rec = new SpeechRec();
+          rec.lang = "tr-TR";
+          rec.continuous = true;
+          rec.interimResults = true;
+
+          rec.onresult = (event) => {
+            let interim = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const transcript = event.results[i][0].transcript;
+              if (event.results[i].isFinal) {
+                state.finalTranscript =
+                  `${state.finalTranscript} ${transcript}`.trim();
+              } else {
+                interim += `${transcript} `;
+              }
+            }
+            const combined = `${state.finalTranscript} ${interim}`.trim();
+            if (combined) {
+              const detectedVoiceEmo = inferVoiceEmotionFromText(combined);
+              if (detectedVoiceEmo) state.voiceEmotion = detectedVoiceEmo;
+              updateSpokenWordsUI(combined);
+            }
+          };
+
+          rec.onend = () => {
+            if (state.cameraActive && state.speechRec) {
+              try {
+                rec.start();
+              } catch {}
+            }
+          };
+
+          rec.onerror = () => {};
+          rec.start();
+          state.speechRec = rec;
+        } catch {}
+      }
+
+      function stopSpeechRecognition() {
+        const rec = state.speechRec;
+        state.speechRec = null;
+        if (rec) {
+          try {
+            rec.stop();
+          } catch {}
+        }
+        state.voiceEmotion = null;
+      }
+
+      async function detectFaceRegion(video) {
+        if (!state.faceDetector) return null;
+        try {
+          const faces = await state.faceDetector.detect(video);
+          if (faces && faces.length > 0 && faces[0].boundingBox) {
+            const b = faces[0].boundingBox;
+            const padX = b.width * 0.22;
+            const padY = b.height * 0.22;
+            const x = Math.max(0, b.x - padX);
+            const y = Math.max(0, b.y - padY);
+            const w = Math.min(video.videoWidth - x, b.width + padX * 2);
+            const h = Math.min(video.videoHeight - y, b.height + padY * 2);
+            if (w > 20 && h > 20) {
+              return { x, y, w, h, detected: true };
+            }
+          }
+        } catch {}
+        return null;
+      }
+
+      function drawFaceOverlay(video, box) {
+        const overlay = document.getElementById("overlayCanvas");
+        if (!overlay || !video.videoWidth || !video.videoHeight) return;
+        overlay.width = video.videoWidth;
+        overlay.height = video.videoHeight;
+        const ctx = overlay.getContext("2d");
+        ctx.clearRect(0, 0, overlay.width, overlay.height);
+
+        if (box) {
+          ctx.strokeStyle = box.detected
+            ? "#22d3ee"
+            : "rgba(34, 211, 238, 0.55)";
+          ctx.setLineDash(box.detected ? [] : [6, 6]);
+          ctx.lineWidth = box.detected ? 3 : 2;
+          ctx.strokeRect(box.x, box.y, box.w, box.h);
+          ctx.setLineDash([]);
+        }
+      }
+
+      function estimateExpressionFromCrop(ctx48) {
+        const imgData = ctx48.getImageData(0, 0, 48, 48).data;
+        const luma = new Float32Array(48 * 48);
+        for (let i = 0; i < 48 * 48; i++) {
+          const p = i * 4;
+          luma[i] =
+            (0.299 * imgData[p] +
+              0.587 * imgData[p + 1] +
+              0.114 * imgData[p + 2]) /
+            255;
+        }
+
+        let motion = 0;
+        if (state.prevFrameLuma && state.prevFrameLuma.length === luma.length) {
+          let diffSum = 0;
+          for (let i = 0; i < luma.length; i++) {
+            diffSum += Math.abs(luma[i] - state.prevFrameLuma[i]);
+          }
+          motion = diffSum / luma.length;
+        }
+        state.prevFrameLuma = luma;
+
+        const regionMean = (x0, y0, x1, y1) => {
+          let sum = 0,
+            cnt = 0;
+          for (let y = y0; y < y1; y++) {
+            for (let x = x0; x < x1; x++) {
+              sum += luma[y * 48 + x];
+              cnt++;
+            }
+          }
+          return cnt > 0 ? sum / cnt : 0.5;
+        };
+
+        const mouthCornerL = regionMean(10, 28, 18, 37);
+        const mouthCornerR = regionMean(30, 28, 38, 37);
+        const mouthCenter = regionMean(19, 31, 29, 41);
+        const browLeft = regionMean(12, 8, 22, 16);
+        const browRight = regionMean(26, 8, 36, 16);
+        const browCenter = regionMean(21, 9, 27, 17);
+        const eyeBand = regionMean(12, 17, 36, 25);
+
+        const smileLift =
+          (mouthCornerL + mouthCornerR) / 2 -
+          mouthCenter +
+          (mouthCenter - eyeBand) * 0.35;
+        const browFurrow =
+          (browLeft + browRight) / 2 -
+          browCenter +
+          (eyeBand - browCenter) * 0.55;
+
+        let rawHint = "notr";
+        if (smileLift > 0.036) rawHint = "mutlu";
+        else if (browFurrow > 0.055 && state.audioEnergy > 0.22)
+          rawHint = "ofke";
+        else if (browFurrow > 0.05) rawHint = "kaygi";
+        else if (motion > 0.055 && mouthCenter > 0.36) rawHint = "saskinlik";
+        else if (
+          mouthCenter < 0.35 &&
+          (browLeft + browRight) / 2 - eyeBand < -0.02
+        )
+          rawHint = "uzuntu";
+
+        state.recentFrameHints.push(rawHint);
+        if (state.recentFrameHints.length > 3) {
+          state.recentFrameHints.shift();
+        }
+
+        const counts = {};
+        state.recentFrameHints.forEach((h) => {
+          counts[h] = (counts[h] || 0) + 1;
+        });
+        return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+      }
+
+      async function grabFaceCropDataUrl(quality = 0.85) {
+        const video = document.getElementById("webcamVideo");
+        if (
+          !video ||
+          video.readyState < 2 ||
+          !video.videoWidth ||
+          !video.videoHeight
+        ) {
+          return null;
+        }
+
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+
+        let box = await detectFaceRegion(video);
+        if (!box) {
+          const side = Math.min(vw, vh) * 0.62;
+          box = {
+            x: (vw - side) / 2,
+            y: Math.max(0, (vh - side) * 0.42),
+            w: side,
+            h: side,
+            detected: false,
+          };
+        }
+        drawFaceOverlay(video, box);
+
+        const canvas = document.getElementById("captureCanvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.clearRect(0, 0, 48, 48);
+        ctx.drawImage(video, box.x, box.y, box.w, box.h, 0, 0, 48, 48);
+
+        const frameHint = estimateExpressionFromCrop(ctx);
+        return {
+          image: canvas.toDataURL("image/jpeg", quality),
+          frameHint,
+        };
+      }
+
+      function selectManualEmotion(emotionKey) {
+        state.manualHoldUntil = Date.now() + 9000;
+        requestPrediction({ emotion: emotionKey });
+      }
+
+      function computeCurrentNewsAverages() {
+        const samples = state.newsTimeline;
+        const n = samples.length;
+        const avgMap = {};
+        Object.keys(EMOTION_META).forEach((emo) => {
+          avgMap[emo] =
+            n === 0
+              ? 0
+              : Math.round(
+                  samples.reduce((acc, s) => acc + (s.probs[emo] ?? 0), 0) / n,
+                );
+        });
+        const avgStress =
+          n === 0
+            ? 0
+            : Math.round(samples.reduce((acc, s) => acc + s.stress, 0) / n);
+        const topEmo =
+          n === 0
+            ? "notr"
+            : Object.entries(avgMap).sort((a, b) => b[1] - a[1])[0][0];
+        return { n, avgMap, avgStress, topEmo };
+      }
+
+      function archiveCurrentNewsReport() {
+        const { n, avgMap, avgStress, topEmo } = computeCurrentNewsAverages();
+        if (n === 0) return;
+
+        const item = NEWS_ITEMS[state.newsIndex];
+        const summaryEntry = {
+          newsNumber: state.newsIndex + 1,
+          category: item.category,
+          headline: item.headline,
+          samplesCount: n,
+          avgMap,
+          avgStress,
+          topEmo,
+          wordsSpoken: countWords(getCurrentNewsSpokenText()),
+        };
+
+        const existingIdx = state.completedNewsReports.findIndex(
+          (r) => r.newsNumber === summaryEntry.newsNumber,
+        );
+        if (existingIdx !== -1) {
+          state.completedNewsReports[existingIdx] = summaryEntry;
+        } else {
+          state.completedNewsReports.push(summaryEntry);
+        }
+        renderNewsHistoryReport();
+      }
+
+      function renderNewsHistoryReport() {
+        const container = document.getElementById("newsHistoryReportList");
+        const countBadge = document.getElementById("historyCountBadge");
+        if (!container) return;
+
+        const currentSummary = computeCurrentNewsAverages();
+        const currentItem = NEWS_ITEMS[state.newsIndex];
+        const allCards = [...state.completedNewsReports];
+
+        if (currentSummary.n > 0) {
+          const liveCard = {
+            newsNumber: state.newsIndex + 1,
+            category: `${currentItem.category} (ŞU AN)`,
+            headline: currentItem.headline,
+            samplesCount: currentSummary.n,
+            avgMap: currentSummary.avgMap,
+            avgStress: currentSummary.avgStress,
+            topEmo: currentSummary.topEmo,
+            isLive: true,
+          };
+          const idx = allCards.findIndex(
+            (c) => c.newsNumber === liveCard.newsNumber,
+          );
+          if (idx !== -1) allCards[idx] = liveCard;
+          else allCards.push(liveCard);
+        }
+
+        if (allCards.length === 0) {
+          countBadge.textContent = "Aktif Haber İzleniyor";
+          container.innerHTML =
+            '<p class="text-slate-400 text-[11px]">Haber izlendikçe her haberde hangi duyguların yüzde kaç etki ettiği burada listelenir.</p>';
+          return;
+        }
+
+        countBadge.textContent = `${allCards.length} Haber Analiz Edildi`;
+        container.innerHTML = allCards
+          .map((rep) => {
+            const breakdown = Object.entries(EMOTION_META)
+              .map(
+                ([k, m]) =>
+                  `${m.emoji} ${m.label.split(" ")[0]} %${rep.avgMap[k] ?? 0}`,
+              )
+              .join(" • ");
+            return `
+              <div class="rounded-lg bg-slate-900/90 border ${rep.isLive ? "border-cyan-500/40" : "border-slate-800"} p-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                  <span class="font-semibold text-white">
+                    ${rep.newsNumber}. Haber (${rep.category})
+                  </span>
+                  <span class="font-mono text-[11px] text-amber-300">
+                    Baskın: ${EMOTION_META[rep.topEmo]?.label || "Nötr"} (%${rep.avgMap[rep.topEmo] ?? 0})
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed">${breakdown}</p>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function resetNewsGraph() {
+        state.newsStartedAt = Date.now();
+        state.newsTimeline = [];
+        updateNewsImpactStats();
+        drawNewsImpactChart();
+        renderNewsHistoryReport();
+      }
+
+      function recordNewsSample(probs, stress, newsTension, dominant) {
+        const now = new Date();
+        const timeLabel = now.toLocaleTimeString("tr-TR", {
+          minute: "2-digit",
+          second: "2-digit",
+        });
+
+        state.newsTimeline.push({
+          timeLabel,
+          happy: probs.mutlu ?? 0,
+          stress,
+          newsTension,
+          dominant,
+          probs: { ...probs },
+        });
+
+        if (state.newsTimeline.length > 40) {
+          state.newsTimeline.shift();
+        }
+
+        updateNewsImpactStats();
+        drawNewsImpactChart();
+        renderNewsHistoryReport();
+      }
+
+      function updateNewsImpactStats() {
+        const samples = state.newsTimeline;
+        const n = samples.length;
+        const elapsedSec = Math.max(
+          1,
+          Math.floor((Date.now() - state.newsStartedAt) / 1000),
+        );
+        const mins = String(Math.floor(elapsedSec / 60)).padStart(2, "0");
+        const secs = String(elapsedSec % 60).padStart(2, "0");
+
+        document.getElementById("statElapsedTime").textContent =
+          `Süre: ${mins}:${secs} (${n} ölçüm)`;
+        document.getElementById("statSampleBadge").textContent = `${n} örnek`;
+        document.getElementById("statNewsTitleShort").textContent =
+          NEWS_ITEMS[state.newsIndex].category;
+
+        if (n === 0) {
+          document.getElementById("statPerMinHappy").textContent = "%0";
+          document.getElementById("statPerMinStress").textContent = "%0";
+          document.getElementById("statHappyShare").textContent = "%0";
+          document.getElementById("statNewsDominant").textContent =
+            "Bekleniyor";
+          document.getElementById("newsAvgEmotionsGrid").innerHTML = "";
+          return;
+        }
+
+        const avgHappy = Math.round(
+          samples.reduce((acc, s) => acc + s.happy, 0) / n,
+        );
+        const avgStress = Math.round(
+          samples.reduce((acc, s) => acc + s.stress, 0) / n,
+        );
+        const happyDominantCount = samples.filter(
+          (s) => s.dominant === "mutlu",
+        ).length;
+        const happyShare = Math.round((happyDominantCount / n) * 100);
+
+        document.getElementById("statPerMinHappy").textContent = `%${avgHappy}`;
+        document.getElementById("statPerMinStress").textContent =
+          `%${avgStress}`;
+        document.getElementById("statHappyShare").textContent =
+          `%${happyShare}`;
+
+        const { avgMap, topEmo } = computeCurrentNewsAverages();
+        document.getElementById("statNewsDominant").textContent =
+          EMOTION_META[topEmo].label;
+
+        const grid = document.getElementById("newsAvgEmotionsGrid");
+        grid.innerHTML = Object.entries(EMOTION_META)
+          .map(([emo, meta]) => {
+            const val = avgMap[emo] ?? 0;
+            return `
+              <div class="bg-slate-900/90 border border-slate-800 rounded-lg py-1.5 px-2">
+                <div class="text-[11px] text-slate-300">${meta.emoji} ${meta.label.split(" ")[0]}</div>
+                <div class="font-mono text-xs font-bold ${meta.textClass}">%${val}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function drawNewsImpactChart() {
+        const canvas = document.getElementById("newsImpactCanvas");
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const cssW = Math.max(
+          280,
+          Math.floor(rect.width || canvas.clientWidth || 640),
+        );
+        const cssH = Math.max(
+          160,
+          Math.floor(rect.height || canvas.clientHeight || 205),
+        );
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.floor(cssW * dpr);
+        canvas.height = Math.floor(cssH * dpr);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const pad = { top: 18, right: 18, bottom: 26, left: 36 };
+        const plotW = Math.max(1, cssW - pad.left - pad.right);
+        const plotH = Math.max(1, cssH - pad.top - pad.bottom);
+
+        ctx.clearRect(0, 0, cssW, cssH);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.font = "10px 'JetBrains Mono', monospace";
+        ctx.fillStyle = "#64748b";
+
+        [0, 25, 50, 75, 100].forEach((val) => {
+          const y = pad.top + plotH - (val / 100) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(cssW - pad.right, y);
+          ctx.stroke();
+          ctx.fillText(`%${val}`, 2, y + 3);
+        });
+
+        const pts = state.newsTimeline;
+        if (pts.length === 0) {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "12px 'Inter', sans-serif";
+          ctx.fillText(
+            "Kamera ve mikrofonu açtığında haberin sana etkisi burada canlı çizilir...",
+            pad.left + 12,
+            pad.top + plotH / 2,
+          );
+          return;
+        }
+
+        const xAt = (i) =>
+          pts.length === 1
+            ? pad.left + plotW / 2
+            : pad.left + (i / (pts.length - 1)) * plotW;
+        const yAt = (v) => pad.top + plotH - (v / 100) * plotH;
+
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = xAt(i),
+            y = yAt(p.newsTension);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.strokeStyle = "#fb7185";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = xAt(i),
+            y = yAt(p.stress);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const x = xAt(i),
+            y = yAt(p.happy);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        pts.forEach((p, i) => {
+          const x = xAt(i);
+          const yHappy = yAt(p.happy);
+          const yStress = yAt(p.stress);
+
+          ctx.fillStyle = "#34d399";
+          ctx.beginPath();
+          ctx.arc(x, yHappy, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#fb7185";
+          ctx.beginPath();
+          ctx.arc(x, yStress, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          const step = Math.max(1, Math.ceil(pts.length / 6));
+          if (i % step === 0 || i === pts.length - 1) {
+            ctx.fillStyle = "#64748b";
+            ctx.font = "9px 'JetBrains Mono', monospace";
+            ctx.fillText(p.timeLabel, Math.max(pad.left, x - 14), cssH - 6);
+          }
+        });
+
+        const last = pts[pts.length - 1];
+        const lx = xAt(pts.length - 1);
+        const ly = yAt(last.happy);
+        ctx.fillStyle = "#34d399";
+        ctx.font = "bold 11px 'JetBrains Mono', monospace";
+        ctx.fillText(
+          `Mutlu %${last.happy}`,
+          Math.min(cssW - 68, Math.max(pad.left, lx - 22)),
+          Math.max(14, ly - 8),
+        );
+      }
+
+      function normalizeProbs(scores) {
+        const total =
+          Object.values(scores).reduce((a, b) => a + Math.max(0, b), 0) || 1;
+        const probs = {};
+        let running = 0;
+        const keys = Object.keys(EMOTION_META);
+        keys.forEach((k, idx) => {
+          if (idx === keys.length - 1) {
+            probs[k] = Math.max(0, 100 - running);
+          } else {
+            const v = Math.round((Math.max(0, scores[k]) / total) * 100);
+            probs[k] = v;
+            running += v;
+          }
+        });
+        return probs;
+      }
+
+      function localEmotionAnalysis(imageDataUrl, frameHint) {
+        const scores = {
+          kaygi: 10,
+          ofke: 9,
+          uzuntu: 10,
+          saskinlik: 11,
+          mutlu: 24,
+          notr: 36,
+        };
+
+        if (frameHint && EMOTION_META[frameHint]) {
+          scores[frameHint] += 36;
+          if (frameHint === "mutlu")
+            scores.notr = Math.max(8, scores.notr - 14);
+          if (frameHint === "kaygi" || frameHint === "ofke")
+            scores.mutlu = Math.max(6, scores.mutlu - 10);
+        }
+
+        if (state.voiceEmotion && EMOTION_META[state.voiceEmotion]) {
+          scores[state.voiceEmotion] += 32;
+        } else if (state.audioEnergy > 0.35) {
+          scores.saskinlik += 14;
+          scores.ofke += 10;
+        }
+
+        if (state.hasAnalyzed && state.probs) {
+          Object.keys(scores).forEach((k) => {
+            scores[k] = scores[k] * 0.65 + (state.probs[k] ?? 10) * 0.35;
+          });
+        }
+
+        const probs = normalizeProbs(scores);
+        const dominant = Object.entries(probs).sort(
+          (a, b) => b[1] - a[1],
+        )[0][0];
+        const stress = Math.min(
+          95,
+          Math.max(
+            12,
+            Math.round(
+              (probs.kaygi * 0.9 +
+                probs.ofke * 0.9 +
+                probs.uzuntu * 0.7 -
+                probs.mutlu * 0.45) *
+                0.72 +
+                NEWS_ITEMS[state.newsIndex].tension * 0.28,
+            ),
+          ),
+        );
+
+        return {
+          dominant_emotion: dominant,
+          probs,
+          stress_index: stress,
+          source: imageDataUrl
+            ? "Net Mimik + Ses Analizi"
+            : "Yerel Duygu Analizi",
+        };
+      }
+
+      async function requestPrediction(payload) {
+        if (state.isPredicting) return;
+        state.isPredicting = true;
+
+        const item = NEWS_ITEMS[state.newsIndex];
+        let data = null;
+
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch("/api/predict_emotion", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
+            body: JSON.stringify({
+              ...payload,
+              news_tension: item.tension,
+              news_title: item.headline,
+              audio_energy: state.audioEnergy,
+              voice_emotion: state.voiceEmotion,
+              frame_hint: payload?.frameHint || null,
+            }),
+          });
+          clearTimeout(timer);
+          if (res.ok) {
+            const json = await res.json();
+            if (json && json.probs) data = json;
+          }
+        } catch {
+          data = null;
+        }
+
+        if (!data) {
+          if (payload && payload.emotion && EMOTION_META[payload.emotion]) {
+            const emo = payload.emotion;
+            const probs = {
+              kaygi: 6,
+              ofke: 6,
+              uzuntu: 6,
+              saskinlik: 6,
+              mutlu: 6,
+              notr: 6,
+            };
+            probs[emo] = 70;
+            data = {
+              dominant_emotion: emo,
+              probs,
+              stress_index: emo === "mutlu" ? 22 : emo === "notr" ? 38 : 74,
+              source: "Yerel Ruh Hali Analizi",
+            };
+          } else {
+            data = localEmotionAnalysis(payload?.image, payload?.frameHint);
+          }
+        }
+
+        try {
+          state.hasAnalyzed = true;
+          state.currentEmotion = data.dominant_emotion;
+          state.probs = data.probs;
+          state.stress = data.stress_index;
+          document.getElementById("sensorSourceTag").textContent =
+            `MOD: ${(data.source || "ANALİZ").toUpperCase()}`;
+
+          if (data.news_impact?.badge) {
+            document.getElementById("newsImpactBadge").textContent =
+              data.news_impact.badge;
+          }
+
+          recordNewsSample(
+            state.probs,
+            state.stress,
+            item.tension,
+            state.currentEmotion,
+          );
+
+          const meta = EMOTION_META[state.currentEmotion] || EMOTION_META.notr;
+          const conf = state.probs[state.currentEmotion] ?? 0;
+          const effectText =
+            data.news_impact?.effect_description ||
+            (state.currentEmotion === "mutlu"
+              ? "size pozitif ve moral verici bir etki yapıyor"
+              : state.stress >= 65
+                ? "size yüksek gerilim ve stres yükü bindiriyor"
+                : "size dengeli bir etki yapıyor");
+
+          document.getElementById("detectedFaceBadge").textContent =
+            `${meta.label} (%${conf})`;
+          document.getElementById("liveNewsEmotionBadge").textContent =
+            `${meta.label.toUpperCase()} %${conf} • HABER YÜKÜ %${item.tension}`;
+          document.getElementById("stressIndexBadge").textContent =
+            `%${state.stress}`;
+          document.getElementById("stressIndexBar").style.width =
+            `${state.stress}%`;
+          document.getElementById("viewerCurrentMood").textContent =
+            `${meta.emoji} ${meta.label} (%${conf})`;
+          document.getElementById("viewerMentalLoad").textContent =
+            state.stress >= 65
+              ? `Yüksek (%${state.stress})`
+              : state.stress >= 45
+                ? `Orta (%${state.stress})`
+                : `Dengeli (%${state.stress})`;
+          document.getElementById("viewerActionHint").textContent = effectText;
+          document.getElementById("viewerBreathingBanner").textContent =
+            `${meta.label} (%${conf}) • ${effectText}.`;
+
+          const card = document.getElementById("stressIndexCard");
+          const advice = document.getElementById("stressAdviceText");
+          const comfortBadge = document.getElementById("viewerComfortBadge");
+
+          if (state.stress >= 65) {
+            card.className =
+              "rounded-xl p-3.5 bg-rose-950/30 border border-rose-500/40 transition-colors duration-500";
+            advice.textContent = `⚠️ ${effectText}.`;
+            comfortBadge.className =
+              "px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+            comfortBadge.textContent = "Yüksek Gerilim Etkisi";
+          } else if (state.stress >= 45) {
+            card.className =
+              "rounded-xl p-3.5 bg-amber-950/25 border border-amber-500/35 transition-colors duration-500";
+            advice.textContent = `⚡ ${effectText}.`;
+            comfortBadge.className =
+              "px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+            comfortBadge.textContent = "Orta Etkileşim";
+          } else {
+            card.className =
+              "rounded-xl p-3.5 bg-emerald-950/25 border border-emerald-500/35 transition-colors duration-500";
+            advice.textContent = `✅ ${effectText}.`;
+            comfortBadge.className =
+              "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+            comfortBadge.textContent = "Pozitif / Dengeli";
+          }
+
+          renderEmotionBars();
+        } finally {
+          state.isPredicting = false;
+        }
+      }
+
+      function buildAdviceForSummary(summary) {
+        const { avgMap, avgStress, topEmo } = summary;
+        const happyPct = avgMap.mutlu ?? 0;
+        const stressPct = Math.max(avgMap.kaygi ?? 0, avgMap.ofke ?? 0);
+
+        let adviceSentence =
+          "Lütfen derin bir nefes alın, omuzlarınızı gevşetin ve haber akışını sakin bir tempoda takip edin.";
+        if (topEmo === "mutlu" || happyPct >= 45) {
+          adviceSentence =
+            "Pozitif enerjiniz çok güzel; lütfen bu dengeli ve iyimser ruh halinizi koruyarak devam edin.";
+        } else if (avgStress >= 65 || stressPct >= 40) {
+          adviceSentence =
+            "Lütfen kendinizi yıpratmayın, kısa bir nefes molası verin ve ekrana biraz mesafe bırakarak sakinleşin.";
+        } else if (topEmo === "uzuntu") {
+          adviceSentence =
+            "Lütfen duygusal yükü üzerinizde tutmayın, dikkatinizi iyi hissettiren detaylara yönlendirin.";
+        }
+
+        const emoBreakdownText = Object.entries(EMOTION_META)
+          .map(([k, m]) => `${m.label} yüzde ${avgMap[k] ?? 0}`)
+          .join(", ");
+
+        return {
+          emoBreakdownText,
+          adviceSentence,
+        };
+      }
+
+      // Adım 1: Haber sunumu tek sefer yapılır ve ardından sessizce analiz toplanması beklenir
+      function presentNewsIntroOnce() {
+        if (state.newsIntroPresented) return;
+        state.newsIntroPresented = true;
+
+        const newsNum = state.newsIndex + 1;
+        const item = NEWS_ITEMS[state.newsIndex];
+        const introText = `${newsNum}. haber sunuluyor: ${item.headline}. Şimdi duygu ve konuşma analiziniz toplanıyor, lütfen bekleyin.`;
+        document.getElementById("assistantMessageBox").textContent = introText;
+        speakText(introText);
+      }
+
+      // Adım 2 & 3: Duygu ve metin analizleri tek sefer bildirilir, tavsiye verilir ve sonra diğer habere geçilir
+      function deliverAnalysisAdviceAndAdvanceOnce() {
+        if (state.analysisAndAdviceDelivered) return;
+        state.analysisAndAdviceDelivered = true;
+        state.pendingAutoAdvance = true;
+
+        const newsNum = state.newsIndex + 1;
+        const nextNewsNum = ((state.newsIndex + 1) % NEWS_ITEMS.length) + 1;
+        const summary = computeCurrentNewsAverages();
+        const spokenSegment = getCurrentNewsSpokenText();
+        const wordsCount = countWords(spokenSegment);
+
+        const textAnalysisPart =
+          wordsCount > 0
+            ? `Metin analizinizde ${wordsCount} kelime algılandı; söylediğiniz ifadeler: "${spokenSegment.slice(0, 140)}". `
+            : "Metin analizinde konuşma metni algılanmadı. ";
+
+        let fullSpeech = "";
+        if (summary.n > 0) {
+          const { emoBreakdownText, adviceSentence } =
+            buildAdviceForSummary(summary);
+          fullSpeech =
+            `${newsNum}. haber için duygu analiziniz şu şekilde: ${emoBreakdownText}. ` +
+            textAnalysisPart +
+            `Tavsiyem: ${adviceSentence} ` +
+            `Şimdi ${nextNewsNum}. habere geçiliyor.`;
+        } else {
+          fullSpeech =
+            `${newsNum}. haber süresi doldu. ` +
+            textAnalysisPart +
+            `Tavsiyem: Lütfen ekran karşısında rahat bir duruşla nefesinizi dengeleyin. ` +
+            `Şimdi ${nextNewsNum}. habere geçiliyor.`;
+        }
+
+        document.getElementById("assistantMessageBox").textContent = fullSpeech;
+        document.getElementById("viewerBreathingBanner").textContent =
+          fullSpeech;
+
+        if (state.ttsEnabled && "speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(fullSpeech);
+          utter.lang = "tr-TR";
+          const wave = document.getElementById("assistantWave");
+          utter.onstart = () => wave.classList.add("wave-active");
+          utter.onend = () => {
+            wave.classList.remove("wave-active");
+            if (state.pendingAutoAdvance) {
+              state.pendingAutoAdvance = false;
+              nextNews();
+            }
+          };
+          utter.onerror = () => {
+            wave.classList.remove("wave-active");
+            if (state.pendingAutoAdvance) {
+              state.pendingAutoAdvance = false;
+              nextNews();
+            }
+          };
+          window.speechSynthesis.speak(utter);
+
+          setTimeout(() => {
+            if (state.pendingAutoAdvance) {
+              state.pendingAutoAdvance = false;
+              nextNews();
+            }
+          }, 9500);
+        } else {
+          setTimeout(() => {
+            if (state.pendingAutoAdvance) {
+              state.pendingAutoAdvance = false;
+              nextNews();
+            }
+          }, 2500);
+        }
+      }
+
+      function renderEmotionBars() {
+        const container = document.getElementById("emotionBarsContainer");
+        container.innerHTML = Object.entries(EMOTION_META)
+          .map(([key, meta]) => {
+            const val = state.probs[key] ?? 0;
+            return `
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="text-slate-300 font-medium">${meta.emoji} ${meta.label}</span>
+                  <span class="font-mono font-semibold text-slate-200">%${val}</span>
+                </div>
+                <div class="w-full h-2 bg-broadcast-950 rounded-full overflow-hidden border border-slate-800/80">
+                  <div class="h-full ${meta.barClass} transition-all duration-500" style="width: ${val}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderNews() {
+        const item = NEWS_ITEMS[state.newsIndex];
+        document.getElementById("newsCategoryBadge").textContent =
+          item.category;
+        document.getElementById("newsCategoryBadge").className =
+          `px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider ${item.categoryClass}`;
+        document.getElementById("newsSourceTag").textContent = item.source;
+        document.getElementById("newsHeadline").textContent = item.headline;
+        document.getElementById("newsScript").textContent = item.script;
+        document.getElementById("kjFlashLabel").textContent = item.kj;
+        document.getElementById("tickerTrack").innerHTML =
+          `<span>${item.ticker}</span><span>${item.ticker}</span>`;
+        document.getElementById("newsTensionValue").textContent =
+          `%${item.tension}`;
+        document.getElementById("newsTensionBar").style.width =
+          `${item.tension}%`;
+        document.getElementById("newsToneLabel").textContent = item.tone;
+        document.getElementById("newsToneLabel").className =
+          `text-[11px] font-semibold ${item.toneClass}`;
+        document.getElementById("broadcastAmbientGlow").className =
+          `absolute -right-20 -top-20 w-80 h-80 rounded-full ${item.glowClass} blur-3xl transition-colors duration-700 pointer-events-none`;
+        document.getElementById("newsCounter").textContent =
+          `${state.newsIndex + 1} / ${NEWS_ITEMS.length}`;
+
+        state.elapsedNewsSeconds = 0;
+        state.progress = 0;
+        state.newsIntroPresented = false;
+        state.analysisAndAdviceDelivered = false;
+        state.pendingAutoAdvance = false;
+        state.newsStartTranscript = state.finalTranscript;
+        document.getElementById("newsProgressBar").style.width = "0%";
+        document.getElementById("autoCountdownLabel").textContent = "22 sn";
+
+        resetNewsGraph();
+
+        if (state.cameraActive) {
+          presentNewsIntroOnce();
+          captureAndPredictWebcam();
+        }
+      }
+
+      function speakText(text) {
+        if (!state.ttsEnabled || !("speechSynthesis" in window) || !text)
+          return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "tr-TR";
+        const wave = document.getElementById("assistantWave");
+        utter.onstart = () => wave.classList.add("wave-active");
+        utter.onend = () => wave.classList.remove("wave-active");
+        utter.onerror = () => wave.classList.remove("wave-active");
+        window.speechSynthesis.speak(utter);
+      }
+
+      function speakCurrentAdvice() {
+        speakText(document.getElementById("assistantMessageBox").textContent);
+      }
+
+      function toggleTTS() {
+        state.ttsEnabled = !state.ttsEnabled;
+        document.getElementById("ttsIcon").textContent = state.ttsEnabled
+          ? "🔊"
+          : "🔇";
+        document.getElementById("ttsStatusLabel").textContent = state.ttsEnabled
+          ? "Sesli Yanıt: Açık"
+          : "Sesli Yanıt: Kapalı";
+      }
+
+      function triggerIntervention(type) {
+        if (type === "breathe") {
+          const text =
+            "30 saniyelik nefes molası başlatıldı. 4 saniye nefes al, 4 saniye tut, 6 saniye yavaşça ver.";
+          document.getElementById("assistantMessageBox").textContent = text;
+          document.getElementById("viewerBreathingBanner").textContent = text;
+          speakText(text);
+        } else {
+          switchToPositiveNews(false);
+        }
+      }
+
+      function nextNews() {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        state.pendingAutoAdvance = false;
+        archiveCurrentNewsReport();
+        state.newsIndex = (state.newsIndex + 1) % NEWS_ITEMS.length;
+        renderNews();
+      }
+
+      function switchToPositiveNews() {
+        const posIdx = NEWS_ITEMS.findIndex((n) => n.tension <= 30);
+        if (posIdx !== -1) {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+          state.pendingAutoAdvance = false;
+          archiveCurrentNewsReport();
+          state.newsIndex = posIdx;
+          renderNews();
+        }
+      }
+
+      async function toggleWebcamAndMic() {
+        const video = document.getElementById("webcamVideo");
+        const overlay = document.getElementById("overlayCanvas");
+        const placeholder = document.getElementById("cameraPlaceholder");
+        const label = document.getElementById("cameraBtnLabel");
+        const statusTitle = document.getElementById("cameraStatusTitle");
+        const statusDesc = document.getElementById("cameraStatusDesc");
+
+        if (!state.cameraActive) {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            statusTitle.textContent = "Kamera/Mikrofon API Desteklenmiyor";
+            statusDesc.textContent =
+              "Sayfayı http://127.0.0.1:5000 üzerinden açın.";
+            return;
+          }
+
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+              video: {
+                width: { ideal: 640 },
+                height: { ideal: 480 },
+                facingMode: "user",
+              },
+              audio: true,
+            });
+            video.srcObject = stream;
+            await video.play();
+            video.classList.remove("hidden");
+            overlay.classList.remove("hidden");
+            placeholder.classList.add("hidden");
+
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx && stream.getAudioTracks().length > 0) {
+              const audioCtx = new AudioCtx();
+              const src = audioCtx.createMediaStreamSource(stream);
+              const analyser = audioCtx.createAnalyser();
+              analyser.fftSize = 256;
+              src.connect(analyser);
+              state.audioCtx = audioCtx;
+              state.analyser = analyser;
+            }
+            clearSpokenWords();
+            startSpeechRecognition();
+
+            if ("FaceDetector" in window) {
+              try {
+                state.faceDetector = new window.FaceDetector({
+                  fastMode: true,
+                  maxDetectedFaces: 1,
+                });
+              } catch {
+                state.faceDetector = null;
+              }
+            }
+
+            state.mediaStream = stream;
+            state.cameraActive = true;
+            state.prevFrameLuma = null;
+            state.recentFrameHints = [];
+            state.manualHoldUntil = 0;
+            state.newsIntroPresented = false;
+            state.analysisAndAdviceDelivered = false;
+            state.pendingAutoAdvance = false;
+            state.elapsedNewsSeconds = 0;
+            state.progress = 0;
+            label.textContent = "Kapat";
+            document.getElementById("sensorSourceTag").textContent =
+              "MOD: KAMERA + MİKROFON";
+            updateSpokenWordsUI("");
+
+            resetNewsGraph();
+            presentNewsIntroOnce();
+            await captureAndPredictWebcam();
+          } catch (err) {
+            statusTitle.textContent = "Kamera veya Mikrofon İzni Verilmedi";
+            statusDesc.textContent = `Tarayıcı izinlerini kontrol edin (${err.name || "İzin Reddedildi"}).`;
+          }
+        } else {
+          stopSpeechRecognition();
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+          }
+          state.pendingAutoAdvance = false;
+          if (state.audioCtx) {
+            try {
+              state.audioCtx.close();
+            } catch {}
+            state.audioCtx = null;
+            state.analyser = null;
+          }
+          if (state.mediaStream) {
+            state.mediaStream.getTracks().forEach((t) => t.stop());
+          }
+          video.srcObject = null;
+          video.classList.add("hidden");
+          overlay.classList.add("hidden");
+          placeholder.classList.remove("hidden");
+          statusTitle.textContent = "Kamera & Mikrofon Kapalı";
+          statusDesc.textContent =
+            "Başlatıldığında yüz mimiklerin ve mikrofon ses/ruh halin analiz edilir.";
+          state.mediaStream = null;
+          state.cameraActive = false;
+          state.prevFrameLuma = null;
+          state.recentFrameHints = [];
+          label.textContent = "Kamera & Mikrofon Aç";
+          document.getElementById("sensorSourceTag").textContent =
+            "MOD: BEKLEMEDE";
+          updateAudioMeter();
+        }
+      }
+
+      async function captureAndPredictWebcam() {
+        updateAudioMeter();
+        if (
+          !state.cameraActive ||
+          state.isPredicting ||
+          Date.now() < state.manualHoldUntil
+        ) {
+          return;
+        }
+        const capture = await grabFaceCropDataUrl(0.85);
+        const payload =
+          capture && capture.image
+            ? { image: capture.image, frameHint: capture.frameHint }
+            : { emotion: "notr" };
+        await requestPrediction(payload);
+      }
+
+      // 1 saniyelik zamanlayıcı: sunum sonrası bekleme, analiz bildirim/tavsiye ve diğer habere geçiş
+      setInterval(() => {
+        updateClock();
+        const autoEl = document.getElementById("autoAdvanceToggle");
+        if (autoEl && autoEl.checked && !state.pendingAutoAdvance) {
+          state.elapsedNewsSeconds += 1;
+          const remaining = Math.max(0, 22 - state.elapsedNewsSeconds);
+          document.getElementById("autoCountdownLabel").textContent =
+            `${remaining} sn`;
+          const pct = Math.min(100, (state.elapsedNewsSeconds / 22) * 100);
+          document.getElementById("newsProgressBar").style.width = `${pct}%`;
+
+          // 18. saniyede (veya en az 6 sn analiz toplandıktan sonra haber sonuna yaklaşıldığında) tek sefer bildir, tavsiye ver ve geç
+          if (
+            state.elapsedNewsSeconds >= 18 &&
+            !state.analysisAndAdviceDelivered
+          ) {
+            deliverAnalysisAdviceAndAdvanceOnce();
+          }
+        }
+      }, 1000);
+
+      // 1.5 saniyede bir kamera ve mikrofon duygu analizi
+      setInterval(() => {
+        captureAndPredictWebcam();
+      }, 1500);
+
+      window.addEventListener("resize", drawNewsImpactChart);
+      updateClock();
+      loadModelMetrics();
+      renderNews();
+    </script>
+  </body>
+</html>
